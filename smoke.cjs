@@ -17,7 +17,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  async function download(){let [d]=await Promise.all([p.waitForEvent('download'),p.click('#export')]);return JSON.parse(fs.readFileSync(await d.path(),'utf8'))}
  const a=await download();assert.equal(a.transfers.length,1);assert.equal(a.scenarios.base.connections,100000);
  await p.fill('#address','Another lot');assert.equal(await p.isVisible('#real-parcel'),false);assert.equal(await p.isVisible('#intel'),false);
- const other=await download();assert.equal(other.transfers.length,0);assert.deepEqual(other.scenarios,{});
+ const renamed=await download();assert.equal(renamed.transfers.length,1);assert.equal(renamed.scenarios.base.connections,100000);
+ await p.click('#newProject');const other=await download();assert.equal(other.transfers.length,0);assert.deepEqual(other.scenarios,{});
+ await p.selectOption('#projectList','example');await p.fill('#address',a.inputs.address);
  await p.reload();assert.equal(await run(()=>saved.base.connections),100000);
  await p.evaluate(async a=>importProject(new File([JSON.stringify(a)],'test.json')),a);
  assert.match(await p.textContent('#history'),/123456/);
