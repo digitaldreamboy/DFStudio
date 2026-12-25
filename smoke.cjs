@@ -8,7 +8,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  assert.deepEqual(errors,[]);
  assert.equal(await run(()=>compute(validate(collect()).data).surplus),-73000);
  assert.equal(await p.textContent('#ceiling'),'$1,326,000');
- assert.equal(await p.locator('#prospects tr').count(),10);
+ assert.equal(await p.locator('#prospects tr').count(),20);
+ assert.match(await p.locator('#prospects tr',{hasText:'1400 Monaghan Road'}).textContent(),/Residential · Ask \$2,149,000.*severance/);
+ assert.match(await p.locator('#prospects tr',{hasText:'Davis Lake'}).textContent(),/Ask \$178,900.*PIN/);
+ assert.equal(await run(()=>new Set([...document.querySelectorAll('#prospects a')].map(a=>a.href)).size),20);
  assert.match(await p.textContent('#bill'),/2650.00/);
  await p.fill('#connections','100000');assert.equal(await p.textContent('#surplus'),'-$188,000');
  await p.click('#save');await p.click('#transfer >> xpath=.. >> summary');
